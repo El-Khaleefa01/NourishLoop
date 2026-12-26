@@ -46,7 +46,7 @@ function AuthContent() {
     <Link href="/" className="brand"><span className="mark"><Leaf size={19}/></span><span>Nourish<span style={{color:"#68b95f"}}>Loop</span></span></Link>
     <p className="kicker" style={{marginTop:30}}>WELCOME TO A BETTER FOOD LOOP</p><h1 className="display">{mode === "signup" ? "Join the loop." : "Good to see you."}</h1>
     <p className="auth-sub">{mode === "signup" ? "Choose how you want to take part. You can always explore before you commit." : "Sign in to pick up where you left off."}</p>
-    {mode === "signup" && <div className="role-pick"><button type="button" className={role==="consumer"?"chosen":""} onClick={()=>setRole("consumer")}><UserRound/><b>I'm here for food</b><small>Discover, reserve and collect.</small></button><button type="button" className={role==="vendor"?"chosen":""} onClick={()=>setRole("vendor")}><Store/><b>I'm a Food Partner</b><small>List food from my business.</small></button></div>}
+    {mode === "signup" && <div className="role-pick"><button type="button" className={role==="consumer"?"chosen":""} onClick={()=>setRole("consumer")}><UserRound/><b>I&apos;m here for food</b><small>Discover, reserve and collect.</small></button><button type="button" className={role==="vendor"?"chosen":""} onClick={()=>setRole("vendor")}><Store/><b>I&apos;m a Food Partner</b><small>List food from my business.</small></button></div>}
     <form onSubmit={submit} className="auth-form">
       {mode === "signup" && <label>Your name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="How should we call you?"/></label>}
       <label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
