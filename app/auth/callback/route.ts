@@ -53,7 +53,8 @@ export async function GET(request: NextRequest) {
     .maybeSingle();
 
   if (profileError) {
-    return NextResponse.redirect(new URL("/auth?error=profile", origin));
+    response.headers.set("location", new URL("/auth?error=profile", origin).toString());
+    return response;
   }
 
   const destination =
