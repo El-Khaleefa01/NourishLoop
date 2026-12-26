@@ -10,10 +10,11 @@ export async function GET(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return NextResponse.redirect(new URL("/auth?error=configuration", origin));
+    type CookieWrite = { name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] };
     const supabase = createServerClient(url, key, {
       cookies: {
         getAll: () => request.cookies.getAll(),
-        setAll: (cookies) => cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+        setAll: (cookies: CookieWrite[]) => cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
       }
     });
     const { error } = await supabase.auth.exchangeCodeForSession(code);
