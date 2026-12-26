@@ -6,7 +6,7 @@ This repository uses Supabase Auth + PostgreSQL. The SQL migration is the source
 - Supabase Auth email/password signup and sign-in.
 - Signup metadata: `display_name` and `role` (`consumer` or `vendor`).
 - A database trigger creates the matching profile. The role is immutable through normal profile updates.
-- The UI label may say **Creator**; the database role is **vendor**.
+- The UI label is **Food Partner** (restaurant, eatery, café, bakery or other food business); the database role remains **vendor**.
 - Never accept a client-supplied owner, consumer identity, role, price, or inventory value as authoritative.
 
 ## MVP operations
