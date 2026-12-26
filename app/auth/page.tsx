@@ -16,7 +16,13 @@ function AuthContent() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    const reason = params.get("error");
+    if (reason === "configuration") return "Authentication is not configured yet. Please contact the Nourish Loop team.";
+    if (reason === "confirmation") return "Your email confirmation link could not be verified. Please request a fresh confirmation email and try again.";
+    if (reason === "profile") return "Your account is confirmed, but we could not load your account profile. Please sign in again or contact support.";
+    return "";
+  });
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setNotice(""); setError("");
