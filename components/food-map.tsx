@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 
 type MapBusiness = { id:string; name:string; address:string; latitude:number; longitude:number; category:string };
-declare global { interface Window { google?: any; initNourishLoopMap?: () => void } }
+// Google Maps JS API is loaded at runtime and has no local type package in the MVP.\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\ndeclare global { interface Window { google?: any; initNourishLoopMap?: () => void } }
 
 export default function FoodMap({ businesses }: { businesses: MapBusiness[] }) {
   const node=useRef<HTMLDivElement>(null);
