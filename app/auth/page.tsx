@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ArrowLeft, Leaf, Store, UserRound } from "lucide-react";
 
-export default function AuthPage() {
+function AuthContent() {
   const params = useSearchParams();
   const router = useRouter();
   const [role, setRole] = useState<"consumer" | "vendor">(params.get("role") === "vendor" ? "vendor" : "consumer");
@@ -58,3 +58,5 @@ export default function AuthPage() {
     <small className="auth-legal">By continuing, you agree to use Nourish Loop responsibly. Food details and collection availability are supplied by each participating business.</small>
   </section></main>;
 }
+
+export default function AuthPage() { return <Suspense fallback={<main className="auth-shell"><section className="auth-card">Loading secure sign-in…</section></main>}><AuthContent/></Suspense>; }
