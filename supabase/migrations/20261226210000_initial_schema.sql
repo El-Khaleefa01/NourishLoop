@@ -192,6 +192,9 @@ declare
   v_user_id uuid := auth.uid();
 begin
   if v_user_id is null then raise exception 'Authentication required' using errcode = '28000'; end if;
+  if not exists (select 1 from public.profiles p where p.id = v_user_id and p.role = 'consumer') then
+    raise exception 'Only consumer accounts can reserve listings';
+  end if;
   if p_quantity is null or p_quantity <= 0 then raise exception 'Quantity must be greater than zero'; end if;
 
   select * into v_listing
