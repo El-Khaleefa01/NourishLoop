@@ -87,6 +87,18 @@ create table if not exists public.businesses (
 );
 create index if not exists businesses_owner_idx on public.businesses(owner_id);
 create index if not exists businesses_location_idx on public.businesses(latitude, longitude);
+create or replace function public.prevent_vendor_verification_change()
+returns trigger language plpgsql as $
+begin
+  if new.verification_status is distinct from old.verification_status and auth.uid() is not null then
+    raise exception 'Business verification status can only be changed by platform administration';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists businesses_verification_guard on public.businesses;
+create trigger businesses_verification_guard before update on public.businesses
+for each row execute function public.prevent_vendor_verification_change();
 drop trigger if exists businesses_updated_at on public.businesses;
 create trigger businesses_updated_at before update on public.businesses
 for each row execute function public.set_updated_at();
@@ -117,6 +129,21 @@ create table if not exists public.food_listings (
 );
 create index if not exists listings_business_idx on public.food_listings(business_id);
 create index if not exists listings_discovery_idx on public.food_listings(status, pickup_end, category);
+create or replace function public.prevent_listing_reactivation()
+returns trigger language plpgsql as $
+begin
+  if old.status in ('expired', 'removed') and new.status = 'active' then
+    raise exception 'Expired or removed food cannot be relisted';
+  end if;
+  if new.status = 'active' and new.pickup_end <= now() then
+    raise exception 'An active listing must have a future collection deadline';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists listings_reactivation_guard on public.food_listings;
+create trigger listings_reactivation_guard before update on public.food_listings
+for each row execute function public.prevent_listing_reactivation();
 drop trigger if exists listings_updated_at on public.food_listings;
 create trigger listings_updated_at before update on public.food_listings
 for each row execute function public.set_updated_at();
@@ -359,7 +386,14 @@ for insert to authenticated with check (
   )
 );
 create policy "Review authors can edit their reviews" on public.reviews
-for update to authenticated using (consumer_id = auth.uid()) with check (consumer_id = auth.uid());
+for update to authenticated using (consumer_id = auth.uid()) with check (
+  consumer_id = auth.uid() and exists (
+    select 1 from public.reservations r
+    join public.food_listings l on l.id = r.listing_id
+    where r.id = reservation_id and r.consumer_id = auth.uid()
+      and r.status = 'collected' and l.business_id = business_id
+  )
+);
 create policy "Review authors can delete their reviews" on public.reviews
 for delete to authenticated using (consumer_id = auth.uid());
 
@@ -383,7 +417,12 @@ grant execute on function public.get_impact_summary() to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant select on public.businesses, public.food_listings, public.reviews to anon, authenticated;
 grant select, update on public.profiles to authenticated;
-grant insert, update, delete on public.businesses, public.food_listings to authenticated;
+grant insert, update, delete on public.businesses to authenticated;
+grant insert, delete on public.food_listings to authenticated;
+-- Inventory is changed only by the transactional reservation/cancellation functions.
+grant update (title, description, category, image_urls, quantity_total, unit,
+  original_price, offer_price, is_free, pickup_start, pickup_end, ingredients,
+  allergens, handling_notes, status) on public.food_listings to authenticated;
 grant select on public.reservations to authenticated;
 grant select, insert, update, delete on public.reviews, public.favorites to authenticated;
 grant insert, select on public.reports to authenticated;
