@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Heart, Leaf, MapPin, Menu, Moon, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Sun, Utensils, X } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Heart, Leaf, MapPin, Menu, Moon, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Sun, X } from "lucide-react";
 import Link from "next/link";
 import FoodMap from "@/components/food-map";
 import { createClient } from "@/lib/supabase/client";
@@ -63,7 +63,6 @@ export default function HomePage() {
   function toggleSaved(id:string){setSaved(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);}
   function findNearMe(){if(!navigator.geolocation){setLocationMessage("Location services are not available in this browser.");return;}setLocationMessage("Finding your location…");navigator.geolocation.getCurrentPosition(p=>{setUserLocation({lat:p.coords.latitude,lng:p.coords.longitude});setLocationMessage("Showing approximate distances from your location.");},()=>setLocationMessage("Location permission was not granted. You can still browse all available offers."),{enableHighAccuracy:false,timeout:10000});}
   function closeMenu(){setMenuOpen(false);}
-  function submitWaitlist(event:FormEvent<HTMLFormElement>){event.preventDefault();}
 
   return <main>
     <div className="announcement">GOOD FOOD DESERVES ANOTHER CHANCE&nbsp; · &nbsp;SAVE FOOD. SAVE MONEY. MAKE AN IMPACT.</div>
