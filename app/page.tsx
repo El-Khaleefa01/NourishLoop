@@ -12,7 +12,9 @@ type FoodItem = {
   pickup:string; price:number; oldPrice:number|null; image:string; quantity:number;
   unit:string; latitude:number; longitude:number; address:string; businessId:string;
 };
-type Business = { id:string; name:string; address:string; latitude:number; longitude:number; category:string };\ntype DbBusiness = { id:string; name:string; category:string; address:string; latitude:number; longitude:number };\ntype DbListing = { id:string; title:string; category:string|null; image_urls:string[]|null; quantity_available:number; unit:string; original_price:number|null; offer_price:number; pickup_start:string; pickup_end:string; businesses:DbBusiness|DbBusiness[]|null };
+type Business = { id:string; name:string; address:string; latitude:number; longitude:number; category:string };
+type DbBusiness = { id:string; name:string; category:string; address:string; latitude:number; longitude:number };
+type DbListing = { id:string; title:string; category:string|null; image_urls:string[]|null; quantity_available:number; unit:string; original_price:number|null; offer_price:number; pickup_start:string; pickup_end:string; businesses:DbBusiness|DbBusiness[]|null };
 const categories=["All food","Meals","Bakery","Produce"];
 
 function money(value:number){return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);}
