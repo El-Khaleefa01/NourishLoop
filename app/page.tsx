@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Heart, Leaf, MapPin, Menu, Moon, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Sun, X } from "lucide-react";
 import Link from "next/link";
@@ -57,7 +57,6 @@ export default function HomePage() {
     return()=>{alive=false;};
   },[supabase]);
 
-  const visibleItems=useMemo(()=>foodItems.filter(item=>category==="All food"||item.category.toLowerCase().includes(category.toLowerCase())),[category,foodItems]);
   const businesses=useMemo(()=>{const unique=new Map<string,Business>();foodItems.forEach(i=>{if(i.businessId&&Number.isFinite(i.latitude)&&Number.isFinite(i.longitude))unique.set(i.businessId,{id:i.businessId,name:i.business,address:i.address,latitude:i.latitude,longitude:i.longitude,category:i.category});});return Array.from(unique.values());},[foodItems]);
   const nearbyItems=useMemo(()=>foodItems.map(item=>({...item,distance:userLocation&&Number.isFinite(item.latitude)&&Number.isFinite(item.longitude)?`${distanceBetween(userLocation.lat,userLocation.lng,item.latitude,item.longitude).toFixed(1)} km`:"Location not shared"})),[foodItems,userLocation]);
   const visibleNearby=useMemo(()=>nearbyItems.filter(item=>category==="All food"||item.category.toLowerCase().includes(category.toLowerCase())),[category,nearbyItems]);
@@ -114,7 +113,7 @@ export default function HomePage() {
 
     <section className="section impact" id="impact"><div className="wrap"><div className="heading"><div><div className="kicker">Impact that means something</div><h2 className="section-title display">Small actions.<br/><em>Real-world</em> difference.</h2></div><p className="desc">We measure impact conservatively. A listing is an opportunity; a reservation is a commitment; only a confirmed collection counts toward food rescued through Nourish Loop.</p></div><div className="impactcards"><div className="impactcard"><Leaf size={25}/><span>Food portions actually collected</span></div><div className="impactcard"><ShoppingBag size={25}/><span>More affordable food choices</span></div><div className="impactcard"><ShieldCheck size={25}/><span>Transparent, verifiable impact</span></div></div></div></section>
 
-    <section className="cta" id="join"><div className="wrap"><div className="kicker">Be part of a better food system</div><h2 className="display">Let&apos;s keep good food <em>in the loop.</em></h2><p>Whether you&apos;re looking for your next meal or running a food business, there's a place for you here.</p><div className="actions" style={{justifyContent:"center"}}><Link className="btn primary" href="/auth?role=consumer">Join as a Consumer <ArrowRight size={14}/></Link><Link className="btn quiet" href="/auth?role=vendor">Join as a Food Partner <Store size={14}/></Link></div></div></section>
+    <section className="cta" id="join"><div className="wrap"><div className="kicker">Be part of a better food system</div><h2 className="display">Let&apos;s keep good food <em>in the loop.</em></h2><p>Whether you&apos;re looking for your next meal or running a food business, there&apos;s a place for you here.</p><div className="actions" style={{justifyContent:"center"}}><Link className="btn primary" href="/auth?role=consumer">Join as a Consumer <ArrowRight size={14}/></Link><Link className="btn quiet" href="/auth?role=vendor">Join as a Food Partner <Store size={14}/></Link></div></div></section>
 
     <footer className="footer"><div className="wrap"><div className="footertop"><div><a className="brand" href="#home"><span className="mark"><Leaf size={19}/></span><span>Nourish<span style={{color:"#9ddd83"}}>Loop</span></span></a><p>A better loop between local food businesses, people and the food that deserves another chance.</p></div><div className="footerlinks"><div><strong>Explore</strong><a href="#discover">Discover food</a><a href="#how">How it works</a><a href="#impact">Our impact</a></div><div><strong>Join the loop</strong><Link href="/auth?role=vendor">For Food Partners</Link><Link href="/auth?role=consumer">For Consumers</Link><a href="mailto:hello@nourishloop.app">Contact</a></div></div></div><div className="footerbottom"><span>© {new Date().getFullYear()} Nourish Loop. Made for a better food future.</span><span>Good food. Better prices. Less waste. <Leaf size={11} style={{display:"inline",verticalAlign:"middle"}}/></span></div></div></footer>
   </main>;
