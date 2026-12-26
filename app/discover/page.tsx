@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { ArrowLeft, Leaf } from "lucide-react";
+export default function DiscoverPage(){return <main className="auth-shell"><section className="auth-card"><Link href="/" className="brand"><span className="mark"><Leaf size={19}/></span><span>Nourish<span style={{color:"#68b95f"}}>Loop</span></span></Link><p className="kicker" style={{marginTop:30}}>YOUR FOOD DISCOVERY</p><h1 className="display">Your neighbourhood is next.</h1><p className="auth-sub">The live discovery experience is being connected to the marketplace database. Return to the landing page to explore the product story, or sign in again when your account is ready.</p><Link className="btn primary" href="/">Back to home <ArrowLeft size={14}/></Link></section></main>}
