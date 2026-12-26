@@ -2,57 +2,80 @@
 
 **Good food. Better prices. Less waste.**
 
-A local-first surplus-food marketplace connecting nearby food businesses with people looking for good food at better prices.
+Nourish Loop connects local food businesses with people looking for good food at better prices. Businesses can publish surplus portions with live quantity, offer price and collection windows; consumers can discover, reserve and collect directly from the business.
 
-## Frontend
+## Product roles
+- **Consumer** — discover offers, check availability and pickup times, reserve portions, save listings, and review completed collections.
+- **Food Partner** — a restaurant, eatery, café, bakery, grocery or food vendor that creates a business profile and publishes available food.
+- Database role values remain `consumer` and `vendor`; the product-facing label for `vendor` is **Food Partner**.
 
-The frontend is built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide icons.
+## Frontend stack
+- Next.js 15 App Router + React 19 + TypeScript
+- Tailwind CSS foundation + custom responsive design system
+- Motion for React and Lucide icons
+- Supabase Auth + PostgreSQL via `@supabase/ssr`
+- Google Maps JavaScript API for live business pins
 
-### Run locally
+## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-### Available scripts
+## Environment variables
 
-- `npm run dev` — start the development server
-- `npm run build` — create a production build
-- `npm run start` — run the production build
-- `npm run lint` — run ESLint
-- `npm run typecheck` — run TypeScript checks
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
 
-## Current frontend scope
+Use the project's publishable key (or legacy anon key). **Never** put the Supabase service-role key in a `NEXT_PUBLIC_` variable or commit it to Git.
 
-- Responsive marketing landing page
-- Animated hero and section reveals
-- Food discovery preview with category filtering
-- Save/favourite interaction (local UI state only)
-- List/map preview switch
-- Creator onboarding call-to-action
-- Early-access form interaction (not persisted yet)
+For Google Maps, enable Maps JavaScript API in Google Cloud, configure HTTP referrer restrictions for localhost and the production domain, and add the key to local and Vercel environments.
 
-The food cards and map are currently illustrative frontend previews. They are not live listings and do not represent real businesses, prices, stock, or locations. The early-access form currently provides local confirmation only.
+## Current integrated frontend
+- Responsive marketing landing page with motion-led product explanation and food photography.
+- Light/dark theme toggle.
+- Consumer and Food Partner account registration/sign-in using Supabase Auth metadata.
+- Confirmation callback route for email/PKCE.
+- Food Partner business onboarding, including business address and coordinates.
+- Live discovery reads active, non-expired listings and their related businesses from `food_listings` and `businesses`.
+- Google Maps displays pins for participating businesses with active listings.
+- Category filtering, location permission for approximate distance labels, saved-item UI state.
+- Honest empty/loading/error states when credentials or live inventory are unavailable.
 
 ## Backend integration contract
 
-Supabase is the source of truth for authentication and marketplace data. See [docs/backend-api-contract.md](docs/backend-api-contract.md).
+Khalifa's Supabase migration and API contract are the source of truth:
+- `profiles.role`: `consumer` or `vendor`
+- Auth signup metadata: `display_name`, `role`
+- `businesses`: business profile and map coordinates
+- `food_listings`: active offers, quantity, prices, images and pickup windows
+- `reserve_listing(p_listing_id, p_quantity)`
+- `cancel_reservation(p_reservation_id)`
+- `confirm_collection(p_reservation_id, p_code)`
+- `get_impact_summary()`
 
-- Supabase role: `consumer` or `vendor`
-- UI language: `consumer` or `creator` (map creator to backend role `vendor`)
-- Reservations: call `reserve_listing(p_listing_id, p_quantity)`
-- Cancellation: call `cancel_reservation(p_reservation_id)`
-- Collection verification: call `confirm_collection(p_reservation_id, p_code)`
-- Impact: use `get_impact_summary()`; only completed collections count as rescued food
+See [docs/backend-api-contract.md](docs/backend-api-contract.md) and [docs/frontend-integration.md](docs/frontend-integration.md).
 
-Copy `.env.example` to `.env.local` when Supabase and Google Maps credentials are ready. Never commit secrets or service-role keys.
+## Deployment readiness
+Configure the three environment variables in Vercel, verify the Supabase Auth Site URL and redirect URL allowlist, enable Maps JavaScript API, then run:
 
-## Important product boundaries
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
-- The MVP supports reservation and collection, not delivery dispatch or online payments.
-- Do not invent food-safety claims from images or AI output.
-- Do not present sample food cards as live inventory.
-- Do not expose a consumer's precise live location to vendors.
+The frontend does not invent sample offers or impact totals. Discovery stays empty until real active listings are available. Reservation/collection workflows and persistent favorites are the next integration slice; the backend RPCs already define the transactional contract.
+
+## Product boundaries
+- The MVP supports reservation and customer collection, not delivery dispatch or online payments.
+- Food safety, ingredients and allergens must come from the business, not image inference or AI.
+- Consumer precise location is never exposed to Food Partners.
+- Impact is counted only after a Food Partner confirms collection.
