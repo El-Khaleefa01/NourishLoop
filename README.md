@@ -5,19 +5,22 @@
 A local-first surplus-food marketplace for nearby discovery, reservation, and customer collection.
 
 ## Backend foundation
-- Supabase Auth with consumer/vendor roles.
-- PostgreSQL schema and Row Level Security.
-- Business and surplus-listing ownership.
-- Atomic reservation, cancellation, and collection-verification RPCs.
-- Impact metrics based only on completed collections.
+- Supabase Auth with `consumer` / `vendor` (Creator) roles.
+- PostgreSQL schema, Row Level Security, and Storage buckets (`avatars`, `business-media`, `listing-images`).
+- Business and surplus-listing ownership checks.
+- Atomic reservation, cancellation, vendor confirmation, and collection-verification RPCs.
+- Nearby Haversine discovery (`discover_listings`) and business/platform impact metrics based only on completed collections.
+- Next.js App Router API Route Handlers under `src/app/api/*` with Zod input validation.
 
-## Apply the database migration
-1. Install the Supabase CLI and authenticate.
-2. Link this repository to the intended Supabase project: `supabase link --project-ref YOUR_PROJECT_REF`.
-3. Run `supabase db push` to apply migrations.
-4. Configure Auth email/password and the frontend environment variables.
+## Setup & database migrations
+1. Copy `.env.example` to `.env.local` and fill in your Supabase URL, anon/publishable key, and service-role key.
+2. Install dependencies: `npm install`.
+3. Install the Supabase CLI, authenticate, and link this repository: `supabase link --project-ref YOUR_PROJECT_REF`.
+4. Push migrations: `supabase db push`.
+5. (Optional local dev) Load demo seed data from `supabase/seed.sql`.
+6. Run validation tests: `npm test`.
 
 See [backend API contract](docs/backend-api-contract.md).
 
 ## Important
-Do not commit `.env`, service-role keys, database passwords, or other secrets. Do not claim food is safe based on an image or AI output. This MVP supports reservation and collection, not delivery dispatch or online payments.
+Do not commit `.env`, `.env.local`, service-role keys, database passwords, or other secrets. Do not claim food is safe based on an image or AI output. This MVP supports reservation and collection, not delivery dispatch or online payments.

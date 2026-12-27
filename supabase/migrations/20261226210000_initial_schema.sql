@@ -88,14 +88,14 @@ create table if not exists public.businesses (
 create index if not exists businesses_owner_idx on public.businesses(owner_id);
 create index if not exists businesses_location_idx on public.businesses(latitude, longitude);
 create or replace function public.prevent_vendor_verification_change()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if new.verification_status is distinct from old.verification_status and auth.uid() is not null then
     raise exception 'Business verification status can only be changed by platform administration';
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists businesses_verification_guard on public.businesses;
 create trigger businesses_verification_guard before update on public.businesses
 for each row execute function public.prevent_vendor_verification_change();
@@ -130,7 +130,7 @@ create table if not exists public.food_listings (
 create index if not exists listings_business_idx on public.food_listings(business_id);
 create index if not exists listings_discovery_idx on public.food_listings(status, pickup_end, category);
 create or replace function public.prevent_listing_reactivation()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if old.status in ('expired', 'removed') and new.status = 'active' then
     raise exception 'Expired or removed food cannot be relisted';
@@ -140,7 +140,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists listings_reactivation_guard on public.food_listings;
 create trigger listings_reactivation_guard before update on public.food_listings
 for each row execute function public.prevent_listing_reactivation();
@@ -153,7 +153,7 @@ create table if not exists public.reservations (
   listing_id uuid not null references public.food_listings(id) on delete restrict,
   consumer_id uuid not null references public.profiles(id) on delete restrict,
   quantity integer not null check (quantity > 0),
-  reservation_code text not null unique default upper(encode(gen_random_bytes(4), 'hex')),
+  reservation_code text not null unique default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
   status public.reservation_status not null default 'reserved',
   reserved_at timestamptz not null default now(),
   expires_at timestamptz not null,
