@@ -27,13 +27,17 @@ In Supabase Authentication URL Configuration:
 - Add local and production callback URLs ending in `/auth/callback` to the redirect allowlist.
 - Confirm signup email links use the app's callback route when using email confirmation.
 
-## Still to integrate
-- Reservation UI using `reserve_listing` and cancellation using `cancel_reservation`.
-- Consumer order history and Food Partner reservation/collection management.
-- Persistent favorites and reviews.
-- Realtime listing refresh.
-- Food Partner listing creation/editing UI and image upload/storage.
-- Persistent waitlist only if a waitlist table or service is agreed with the backend owner.
+## Implemented marketplace workflows
+- Listing detail and reservation UI use `reserve_listing(p_listing_id, p_quantity)` for atomic stock updates.
+- Consumers can view reservation history and collection codes, cancel eligible reservations through `cancel_reservation`, and review only collected orders.
+- Food Partners can create/edit offers, pause/resume eligible offers, inspect reservations and confirm collection through `confirm_collection(p_reservation_id, p_code)`.
+- Favorites are persisted in `favorites` and scoped to the authenticated Consumer.
+- The app reads the existing tables and RPCs; it does not add schema changes or alter Khalifa's backend contract.
+
+## Remaining integration / production work
+- Realtime listing refresh and image upload/storage require the backend owner's storage policies and agreed realtime setup.
+- Reservation expiry automation and optional vendor acceptance/confirmation need a backend decision; the current MVP collection flow relies on the existing reservation expiry and one-time code RPC.
+- End-to-end verification against the live Supabase project, real Google Maps key and production auth redirect URLs is required before deployment.
 
 ## Design references
 - [Too Good To Go](https://www.toogoodtogo.com/) — surplus-food marketplace positioning and urgency around available portions.
