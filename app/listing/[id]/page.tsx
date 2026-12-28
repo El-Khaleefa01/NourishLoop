@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ThemeToggle from "@/components/theme-toggle";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Clock3, Heart, Leaf, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -93,7 +94,7 @@ export default function ListingDetailPage() {
   if (!listing || !business) return <main className="detail-shell"><div className="detail-state"><h1>Offer unavailable</h1><p>{error || "This food offer may have been removed or collected."}</p><Link className="nl-button nl-primary" href="/discover">Back to discovery</Link></div></main>;
 
   return <main className="detail-shell">
-    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><Link href="/discover" className="workspace-link"><ArrowLeft size={15}/> Back to offers</Link></header>
+    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><div className="workspace-nav-actions"><ThemeToggle/><Link href="/discover" className="workspace-link"><ArrowLeft size={15}/> Back to offers</Link></div></header>
     <div className="detail-wrap">
       <div className="detail-breadcrumb"><Link href="/discover">Discover food</Link><span>/</span><span>{listing.category}</span></div>
       <div className="detail-grid">
