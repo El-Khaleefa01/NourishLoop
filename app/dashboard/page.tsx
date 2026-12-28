@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ThemeToggle from "@/components/theme-toggle";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Leaf, LogOut, PackagePlus, Pause, Play, RefreshCw, Store, Utensils, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -229,7 +230,7 @@ export default function DashboardPage() {
   const pendingOrders = reservations.filter((item) => item.status === "reserved" || item.status === "confirmed").length;
 
   return <main className="workspace-shell">
-    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><div className="workspace-nav-actions"><Link href="/" className="workspace-link"><ArrowLeft size={15}/> Marketplace</Link><button className="workspace-icon-button" onClick={() => void signOut()} aria-label="Sign out"><LogOut size={16}/></button></div></header>
+    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><div className="workspace-nav-actions"><ThemeToggle/><Link href="/" className="workspace-link"><ArrowLeft size={15}/> Marketplace</Link><button className="workspace-icon-button" onClick={() => void signOut()} aria-label="Sign out"><LogOut size={16}/></button></div></header>
     <div className="workspace-wrap">
       {loading ? <div className="workspace-state"><span className="loader"/><h2>Preparing your Nourish Loop space…</h2><p>Loading your account and live marketplace activity.</p></div> : error && !role ? <div className="workspace-state"><h2>We couldn&apos;t open your workspace.</h2><p>{error}</p><button className="nl-button nl-primary" onClick={() => void load()}>Try again</button></div> : role === "vendor" ? <>
         <div className="workspace-heading"><div><p className="workspace-kicker">FOOD PARTNER WORKSPACE</p><h1>{business?.name ?? "Your food business"}</h1><p>Manage your surplus offers and confirm collections from one place.</p></div><button className="nl-button nl-primary" onClick={startCreate}><PackagePlus size={16}/> Create food offer</button></div>
