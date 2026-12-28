@@ -30,6 +30,10 @@ type ConsumerReservation = Reservation & {
     businesses: { name: string; address: string } | { name: string; address: string }[] | null;
   }[] | null;
 };
+type Favorite = {
+  id: string;
+  food_listings: { id: string; title: string; offer_price: number; unit: string; image_urls: string[] | null; quantity_available: number } | { id: string; title: string; offer_price: number; unit: string; image_urls: string[] | null; quantity_available: number }[] | null;
+};
 type ListingForm = {
   title: string; description: string; category: string; quantity: string; unit: string;
   originalPrice: string; offerPrice: string; pickupStart: string; pickupEnd: string;
@@ -63,6 +67,7 @@ export default function DashboardPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [consumerReservations, setConsumerReservations] = useState<ConsumerReservation[]>([]);
   const [reviewedIds, setReviewedIds] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,6 +116,9 @@ export default function DashboardPage() {
         if (reviewError) { setError(reviewError.message); setLoading(false); return; }
         setReviewedIds((reviews ?? []).map((item) => item.reservation_id as string));
       } else setReviewedIds([]);
+      const { data: favoriteRows, error: favoriteError } = await supabase.from("favorites").select("id,food_listings(id,title,offer_price,unit,image_urls,quantity_available)").eq("consumer_id", id).not("listing_id", "is", null).order("created_at", { ascending: false });
+      if (favoriteError) { setError(favoriteError.message); setLoading(false); return; }
+      setFavorites((favoriteRows ?? []) as unknown as Favorite[]);
     }
     setLoading(false);
   }, [router, supabase]);
@@ -219,6 +227,15 @@ export default function DashboardPage() {
     setBusy(false);
   }
 
+  async function removeFavorite(favoriteId: string) {
+    if (!supabase) return;
+    setBusy(true); setError("");
+    const { error: deleteError } = await supabase.from("favorites").delete().eq("id", favoriteId);
+    if (deleteError) setError(deleteError.message);
+    else setFavorites((current) => current.filter((item) => item.id !== favoriteId));
+    setBusy(false);
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -261,6 +278,9 @@ export default function DashboardPage() {
         <div className="workspace-stats"><article><span>Reservations</span><strong>{consumerReservations.length}</strong><small>Your complete order history</small></article><article><span>Awaiting collection</span><strong>{consumerReservations.filter((item) => item.status === "reserved" || item.status === "confirmed").length}</strong><small>Keep your collection code ready</small></article><article><span>Collected</span><strong>{consumerReservations.filter((item) => item.status === "collected").length}</strong><small>Completed food collections</small></article></div>
         <section className="workspace-panel"><div className="panel-heading"><div><p className="workspace-kicker">YOUR ORDERS</p><h2>Reservations & collections</h2></div><button className="workspace-text-button" onClick={() => void load()}><RefreshCw size={14}/> Refresh</button></div>
           {consumerReservations.length ? <div className="workspace-list">{consumerReservations.map((order) => { const listing = one(order.food_listings); const partner = one(listing?.businesses ?? null); const review = reviewDrafts[order.id] ?? { rating: "5", body: "" }; return <article className="consumer-order" key={order.id}><div className="offer-thumb"><Utensils size={21}/></div><div className="consumer-order-main"><div className="offer-title-row"><h3>{listing?.title ?? "Food offer"}</h3><span className={"status-pill status-"+order.status}>{order.status}</span></div><p>{partner?.name ?? "Food Partner"} · {order.quantity} {listing?.unit ?? "portion"}(s)</p><small>{partner?.address ?? "Collection address shown by the Food Partner"}</small>{order.status === "reserved" || order.status === "confirmed" ? <div className="collection-code"><span>YOUR COLLECTION CODE</span><strong>{order.reservation_code}</strong><small>Show this code to the Food Partner when collecting.</small></div> : null}{order.status === "collected" && !reviewedIds.includes(order.id) ? <div className="review-box"><strong>How was your collection?</strong><div className="listing-form-grid"><label>Rating<select value={review.rating} onChange={(e) => setReviewDrafts({ ...reviewDrafts, [order.id]: { ...review, rating: e.target.value } })}><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></label><label>Feedback<input value={review.body} maxLength={2000} onChange={(e) => setReviewDrafts({ ...reviewDrafts, [order.id]: { ...review, body: e.target.value } })} placeholder="Share a helpful note (optional)"/></label></div><button className="nl-button nl-primary" disabled={busy} onClick={() => void submitReview(order)}>Submit review</button></div> : null}{order.status === "collected" && reviewedIds.includes(order.id) ? <p className="reviewed-note"><CheckCircle2 size={14}/> You reviewed this collection. Thank you.</p> : null}</div>{(order.status === "reserved" || order.status === "confirmed") && <button className="workspace-text-button cancel-order" disabled={busy} onClick={() => void cancelReservation(order.id)}>Cancel reservation</button>}</article>; })}</div> : <div className="workspace-empty"><Store size={25}/><h3>Your next good find is waiting.</h3><p>Browse live surplus-food offers from participating local businesses. Reserve a portion and collect it during the stated window.</p><Link className="nl-button nl-primary" href="/discover">Discover available food</Link></div>}
+        </section>
+        <section className="workspace-panel"><div className="panel-heading"><div><p className="workspace-kicker">YOUR SHORTLIST</p><h2>Saved food offers</h2></div><span className="panel-count">{favorites.length} saved</span></div>
+          {favorites.length ? <div className="workspace-list">{favorites.map((favorite) => { const item = one(favorite.food_listings); return <article className="workspace-list-item" key={favorite.id}><div className="offer-thumb">{item?.image_urls?.[0] ? <Image src={item.image_urls[0]} alt="" width={108} height={108} unoptimized/> : <Utensils size={21}/>}</div><div className="offer-main"><h3>{item?.title ?? "Saved offer"}</h3><p>{item ? money(Number(item.offer_price)) + " · " + item.quantity_available + " " + item.unit + "(s) left" : "This offer is no longer publicly available."}</p></div><div className="offer-actions">{item && <Link className="workspace-text-button" href={"/listing/" + item.id}>View offer <ArrowUpRight size={13}/></Link>}<button className="workspace-text-button" disabled={busy} onClick={() => void removeFavorite(favorite.id)}>Remove</button></div></article>; })}</div> : <div className="workspace-empty"><Leaf size={24}/><h3>Keep good finds close.</h3><p>Save offers from their detail pages and they will be collected here for easy access.</p><Link className="nl-button nl-quiet" href="/discover">Find food to save</Link></div>}
         </section>
       </> : <div className="workspace-state"><h2>Preparing your account…</h2></div>}
       <footer className="workspace-footer"><span>Good food. Better prices. Less waste.</span><span>Food details and collection windows are provided by participating businesses.</span></footer>
