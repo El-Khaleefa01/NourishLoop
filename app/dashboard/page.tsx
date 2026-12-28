@@ -100,7 +100,7 @@ export default function DashboardPage() {
         setReservations((orderRows ?? []) as unknown as Reservation[]);
       } else setReservations([]);
     } else {
-      const { data: orderRows, error: orderError } = await supabase.from("reservations").select("id,listing_id,quantity,reservation_code,status,reserved_at,expires_at,collected_at,food_listings(id,title,offer_price,unit,businesses(name,address))").eq("consumer_id", id).order("reserved_at", { ascending: false });
+      const { data: orderRows, error: orderError } = await supabase.from("reservations").select("id,listing_id,quantity,reservation_code,status,reserved_at,expires_at,collected_at,food_listings(id,title,offer_price,unit,businesses(id,name,address))").eq("consumer_id", id).order("reserved_at", { ascending: false });
       if (orderError) { setError(orderError.message); setLoading(false); return; }
       const ownOrders = (orderRows ?? []) as unknown as ConsumerReservation[];
       setConsumerReservations(ownOrders);
