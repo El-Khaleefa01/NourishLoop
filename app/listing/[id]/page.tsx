@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Clock3, Heart, Leaf, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -96,7 +97,7 @@ export default function ListingDetailPage() {
     <div className="detail-wrap">
       <div className="detail-breadcrumb"><Link href="/discover">Discover food</Link><span>/</span><span>{listing.category}</span></div>
       <div className="detail-grid">
-        <section className="detail-gallery"><div className="detail-image">{listing.image_urls?.[0] ? <img src={listing.image_urls[0]} alt={listing.title}/> : <div className="detail-image-placeholder"><Utensils size={44}/><span>Fresh food, another chance.</span></div>}</div><div className="detail-image-note"><ShieldCheck size={15}/> Food information is supplied by the participating business.</div></section>
+        <section className="detail-gallery"><div className="detail-image">{listing.image_urls?.[0] ? <Image src={listing.image_urls[0]} alt={listing.title} width={1200} height={900} unoptimized priority/> : <div className="detail-image-placeholder"><Utensils size={44}/><span>Fresh food, another chance.</span></div>}</div><div className="detail-image-note"><ShieldCheck size={15}/> Food information is supplied by the participating business.</div></section>
         <section className="detail-content">
           <p className="workspace-kicker">{listing.category} · SURPLUS FOOD OFFER</p><h1>{listing.title}</h1><p className="detail-description">{listing.description}</p>
           <div className="detail-price-row"><div><strong>{money(Number(listing.offer_price))}</strong>{listing.original_price !== null && listing.original_price > listing.offer_price && <del>{money(Number(listing.original_price))}</del>}</div>{listing.original_price !== null && listing.original_price > listing.offer_price && <span>{Math.round((1 - listing.offer_price / listing.original_price) * 100)}% less</span>}</div>
