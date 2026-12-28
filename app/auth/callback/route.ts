@@ -52,13 +52,12 @@ export async function GET(request: NextRequest) {
     .eq("id", data.user.id)
     .maybeSingle();
 
-  if (profileError) {
+  if (profileError || !profile) {
     response.headers.set("location", new URL("/auth?error=profile", origin).toString());
     return response;
   }
 
-  const destination =
-    "/dashboard";
+  const destination = "/dashboard";
 
   response.headers.set("location", new URL(destination, origin).toString());
   return response;
