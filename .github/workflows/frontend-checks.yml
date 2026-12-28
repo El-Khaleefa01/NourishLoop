@@ -15,6 +15,11 @@ jobs:
         with:
           node-version: 24
       - run: npm install
+
+      - name: Inspect dependency audit
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const a=require("./npm-audit.json"); for (const [name, issue] of Object.entries(a.vulnerabilities || {})) console.log(name, issue.severity, JSON.stringify(issue.via), "fixAvailable", JSON.stringify(issue.fixAvailable));'
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
