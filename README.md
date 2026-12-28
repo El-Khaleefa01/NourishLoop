@@ -38,16 +38,15 @@ Use the project's publishable key (or legacy anon key). **Never** put the Supaba
 
 For Google Maps, enable Maps JavaScript API in Google Cloud, configure HTTP referrer restrictions for localhost and the production domain, and add the key to local and Vercel environments.
 
-## Current integrated frontend
-- Responsive marketing landing page with motion-led product explanation and food photography.
-- Light/dark theme toggle.
-- Consumer and Food Partner account registration/sign-in using Supabase Auth metadata.
-- Confirmation callback route for email/PKCE.
-- Food Partner business onboarding, including business address and coordinates.
-- Live discovery reads active, non-expired listings and their related businesses from `food_listings` and `businesses`.
-- Google Maps displays pins for participating businesses with active listings.
-- Category filtering, location permission for approximate distance labels, saved-item UI state.
-- Honest empty/loading/error states when credentials or live inventory are unavailable.
+## Integrated product workflows
+- Responsive marketing landing page, motion-led product explanation, food imagery and persistent light/dark theme.
+- Consumer and Food Partner registration/sign-in with database-backed role routing and email confirmation callback.
+- Food Partner onboarding with business location and coordinates.
+- Live marketplace discovery with search, category filters, offer details, stock and collection windows; Google Maps uses participating business coordinates.
+- Food Partner workspace: create and edit offers, pause/resume active inventory, inspect reservations and confirm collection using the Consumer's one-time code.
+- Consumer workspace: reservation history, collection code, cancellation through the transactional RPC, and reviews after confirmed collection.
+- Listing detail: live availability, quantity selection, atomic reservation RPC, persistent favorites, business directions, ingredients, allergens and handling notes.
+- Honest loading, empty and error states; no fabricated offers or impact totals.
 
 ## Backend integration contract
 
