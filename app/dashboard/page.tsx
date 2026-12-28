@@ -150,8 +150,9 @@ export default function DashboardPage() {
       if (!Number.isInteger(quantity) || quantity < 1) throw new Error("Enter a whole number of available portions.");
       if (!Number.isFinite(offer) || offer < 0) throw new Error("Enter a valid offer price.");
       if (original !== null && (!Number.isFinite(original) || original < offer)) throw new Error("Original price must be greater than or equal to the offer price.");
-      if (end <= start || end <= new Date()) throw new Error("Choose a future collection window with an end time after its start.");
-      if (start < new Date()) throw new Error("Collection start must be in the future.");
+      const now = new Date();
+      if (end <= start || end <= now) throw new Error("Choose a collection window with an end time after its start and in the future.");
+      if (!editing && start <= now) throw new Error("New offers must have a future collection start.");
       const payload = {
         title: form.title.trim(), description: form.description.trim(), category: form.category,
         unit: form.unit.trim(), original_price: original, offer_price: offer, is_free: offer === 0,
@@ -243,7 +244,7 @@ export default function DashboardPage() {
   }
 
   const liveCount = listings.filter((item) => item.status === "active").length;
-  const availablePortions = listings.reduce((sum, item) => sum + item.quantity_available, 0);
+  const availablePortions = listings.filter((item) => item.status === "active").reduce((sum, item) => sum + item.quantity_available, 0);
   const pendingOrders = reservations.filter((item) => item.status === "reserved" || item.status === "confirmed").length;
 
   return <main className="workspace-shell">
