@@ -42,7 +42,7 @@ function AuthContent() {
         if (authError) throw authError;
         const { data: userData } = await supabase.auth.getUser();
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user?.id).maybeSingle();
-        router.push(profile?.role === "vendor" ? "/onboarding/food-partner" : "/discover");
+        router.push("/dashboard");
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong. Please try again."); }
     finally { setBusy(false); }
