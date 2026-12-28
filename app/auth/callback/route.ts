@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
   }
 
   const destination =
-    profile?.role === "vendor" ? "/onboarding/food-partner" : "/discover";
+    "/dashboard";
 
   response.headers.set("location", new URL(destination, origin).toString());
   return response;
