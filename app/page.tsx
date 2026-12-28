@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Heart, Leaf, MapPin, Menu, Moon, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import FoodMap from "@/components/food-map";
 import { createClient } from "@/lib/supabase/client";
 
@@ -15,6 +16,7 @@ type FoodItem = {
 type Business = { id:string; name:string; address:string; latitude:number; longitude:number; category:string };
 type DbBusiness = { id:string; name:string; category:string; address:string; latitude:number; longitude:number };
 type DbListing = { id:string; title:string; category:string|null; image_urls:string[]|null; quantity_available:number; unit:string; original_price:number|null; offer_price:number; pickup_start:string; pickup_end:string; businesses:DbBusiness|DbBusiness[]|null };
+type ImpactSummary = { completed_reservations:number; portions_collected:number; businesses_participating:number };
 const categories=["All food","Meals","Bakery","Produce"];
 
 function money(value:number){return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);}
@@ -25,6 +27,9 @@ export default function HomePage() {
   const [menuOpen,setMenuOpen]=useState(false);
   const [category,setCategory]=useState("All food");
   const [saved,setSaved]=useState<string[]>([]);
+  const [userId,setUserId]=useState("");
+  const [impactSummary,setImpactSummary]=useState<ImpactSummary|null>(null);
+  const router=useRouter();
   const [view,setView]=useState<"list"|"map">("list");
   const [foodItems,setFoodItems]=useState<FoodItem[]>([]);
   const [loading,setLoading]=useState(true);
@@ -36,6 +41,10 @@ export default function HomePage() {
   const supabase=createClient();
 
   useEffect(()=>{const savedTheme=window.localStorage.getItem("nourish-theme");const next=savedTheme==="dark"?"dark":"light";setTheme(next);document.documentElement.dataset.theme=next;},[]);
+
+  useEffect(()=>{let alive=true;async function loadAccount(){if(!supabase)return;const {data}=await supabase.auth.getUser();if(!alive||!data.user)return;setUserId(data.user.id);const {data:rows}=await supabase.from("favorites").select("listing_id").eq("consumer_id",data.user.id).not("listing_id","is",null);if(alive)setSaved((rows??[]).map((row)=>row.listing_id as string));}void loadAccount();return()=>{alive=false;};},[supabase]);
+
+  useEffect(()=>{let alive=true;async function loadImpact(){if(!supabase)return;const {data}=await supabase.rpc("get_impact_summary");if(!alive||!data)return;const row=Array.isArray(data)?data[0]:data;if(row)setImpactSummary(row as ImpactSummary);}void loadImpact();return()=>{alive=false;};},[supabase]);
   function toggleTheme(){const next=theme==="light"?"dark":"light";setTheme(next);document.documentElement.dataset.theme=next;window.localStorage.setItem("nourish-theme",next);}
 
   useEffect(()=>{
@@ -61,7 +70,7 @@ export default function HomePage() {
   const nearbyItems=useMemo(()=>foodItems.map(item=>({...item,distance:userLocation&&Number.isFinite(item.latitude)&&Number.isFinite(item.longitude)?`${distanceBetween(userLocation.lat,userLocation.lng,item.latitude,item.longitude).toFixed(1)} km`:"Location not shared"})),[foodItems,userLocation]);
   const visibleNearby=useMemo(()=>nearbyItems.filter(item=>category==="All food"||item.category.toLowerCase().includes(category.toLowerCase())),[category,nearbyItems]);
 
-  function toggleSaved(id:string){setSaved(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);}
+  async function toggleSaved(id:string){if(!supabase)return;if(!userId){router.push("/auth?role=consumer");return;}const existing=saved.includes(id);if(existing){const {data}=await supabase.from("favorites").select("id").eq("consumer_id",userId).eq("listing_id",id).maybeSingle();if(data){const {error}=await supabase.from("favorites").delete().eq("id",data.id);if(!error)setSaved(current=>current.filter(x=>x!==id));}}else{const {error}=await supabase.from("favorites").insert({consumer_id:userId,listing_id:id});if(!error)setSaved(current=>[...current,id]);}}
   function findNearMe(){if(!navigator.geolocation){setLocationMessage("Location services are not available in this browser.");return;}setLocationMessage("Finding your location…");navigator.geolocation.getCurrentPosition(p=>{setUserLocation({lat:p.coords.latitude,lng:p.coords.longitude});setLocationMessage("Showing approximate distances from your location.");},()=>setLocationMessage("Location permission was not granted. You can still browse all available offers."),{enableHighAccuracy:false,timeout:10000});}
   function closeMenu(){setMenuOpen(false);}
 
@@ -111,7 +120,7 @@ export default function HomePage() {
 
     <section className="section consumer-section"><div className="wrap consumer-grid"><div className="consumer-photo"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85" alt="A table of fresh food ready to share"/><span>GOOD FOOD SHOULD FIND A GOOD HOME.</span></div><div><div className="kicker">For people who love good food</div><h2 className="section-title display">Spend less.<br/><em>Enjoy more.</em></h2><p className="desc">Create a Consumer account to discover food near you, save favorite businesses, reserve portions, keep track of collections and share feedback after your experience.</p><ul className="consumer-benefits"><li><Check size={16}/> See real-time available portions</li><li><Check size={16}/> Compare original and offer prices</li><li><Check size={16}/> Find participating businesses on Google Maps</li><li><Check size={16}/> Review only after a completed collection</li></ul><Link className="btn primary" href="/auth?role=consumer">Join as a Consumer <ArrowUpRight size={14}/></Link></div></div></section>
 
-    <section className="section impact" id="impact"><div className="wrap"><div className="heading"><div><div className="kicker">Impact that means something</div><h2 className="section-title display">Small actions.<br/><em>Real-world</em> difference.</h2></div><p className="desc">We measure impact conservatively. A listing is an opportunity; a reservation is a commitment; only a confirmed collection counts toward food rescued through Nourish Loop.</p></div><div className="impactcards"><div className="impactcard"><Leaf size={25}/><span>Food portions actually collected</span></div><div className="impactcard"><ShoppingBag size={25}/><span>More affordable food choices</span></div><div className="impactcard"><ShieldCheck size={25}/><span>Transparent, verifiable impact</span></div></div></div></section>
+    <section className="section impact" id="impact"><div className="wrap"><div className="heading"><div><div className="kicker">Impact that means something</div><h2 className="section-title display">Small actions.<br/><em>Real-world</em> difference.</h2></div><p className="desc">We measure impact conservatively. A listing is an opportunity; a reservation is a commitment; only a confirmed collection counts toward food rescued through Nourish Loop.</p></div><div className="impactcards"><div className="impactcard"><Leaf size={25}/><strong>{impactSummary ? Number(impactSummary.portions_collected).toLocaleString("en-NG") : "—"}</strong><span>Food portions actually collected</span></div><div className="impactcard"><ShoppingBag size={25}/><strong>{impactSummary ? Number(impactSummary.completed_reservations).toLocaleString("en-NG") : "—"}</strong><span>Completed collections</span></div><div className="impactcard"><ShieldCheck size={25}/><strong>{impactSummary ? Number(impactSummary.businesses_participating).toLocaleString("en-NG") : "—"}</strong><span>Businesses with confirmed collections</span></div></div></div></section>
 
     <section className="cta" id="join"><div className="wrap"><div className="kicker">Be part of a better food system</div><h2 className="display">Let&apos;s keep good food <em>in the loop.</em></h2><p>Whether you&apos;re looking for your next meal or running a food business, there&apos;s a place for you here.</p><div className="actions" style={{justifyContent:"center"}}><Link className="btn primary" href="/auth?role=consumer">Join as a Consumer <ArrowRight size={14}/></Link><Link className="btn quiet" href="/auth?role=vendor">Join as a Food Partner <Store size={14}/></Link></div></div></section>
 
