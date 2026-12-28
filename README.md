@@ -71,7 +71,7 @@ npm run lint
 npm run build
 ```
 
-The frontend does not invent sample offers or impact totals. Discovery stays empty until real active listings are available. Reservation/collection workflows and persistent favorites are the next integration slice; the backend RPCs already define the transactional contract.
+The frontend does not invent sample offers or impact totals. Discovery stays empty until real active listings are available. Reservations use the backend's atomic inventory RPC; cancellation restores eligible stock, and only Food Partner-confirmed collections count toward impact. Favorites and reviews are stored in the existing database tables.
 
 ## Product boundaries
 - The MVP supports reservation and customer collection, not delivery dispatch or online payments.
