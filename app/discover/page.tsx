@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ThemeToggle from "@/components/theme-toggle";
 import { ArrowLeft, ArrowUpRight, Clock3, Leaf, MapPin, Search, SlidersHorizontal, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import FoodMap from "@/components/food-map";
@@ -55,7 +56,7 @@ export default function DiscoverPage() {
   }, [visible]);
 
   return <main className="discover-shell">
-    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><div className="workspace-nav-actions"><Link href="/" className="workspace-link"><ArrowLeft size={15}/> Home</Link><Link href="/dashboard" className="nl-button nl-quiet">My space <ArrowUpRight size={14}/></Link></div></header>
+    <header className="workspace-nav"><Link href="/" className="brand"><span className="mark"><Leaf size={18}/></span><span>Nourish<span className="brand-accent">Loop</span></span></Link><div className="workspace-nav-actions"><ThemeToggle/><Link href="/" className="workspace-link"><ArrowLeft size={15}/> Home</Link><Link href="/dashboard" className="nl-button nl-quiet">My space <ArrowUpRight size={14}/></Link></div></header>
     <section className="discover-hero"><div className="discover-hero-inner"><p className="workspace-kicker">LIVE FOOD DISCOVERY</p><h1>Good food is <em>still in the loop.</em></h1><p>Explore surplus portions shared by participating food businesses. Every offer shows live availability, pricing and collection details.</p><div className="discover-search"><Search size={18}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search meals, bakeries, businesses or locations…" aria-label="Search food offers"/></div><div className="discover-controls"><div className="discover-categories">{categories.map((item) => <button key={item} className={category === item ? "selected" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div><div className="discover-view"><button className={view === "grid" ? "selected" : ""} onClick={() => setView("grid")}><SlidersHorizontal size={14}/> Offers</button><button className={view === "map" ? "selected" : ""} onClick={() => setView("map")}><MapPin size={14}/> Map</button></div></div></div></section>
     <section className="discover-results">
       <div className="discover-results-heading"><div><span>{loading ? "CHECKING THE MARKETPLACE" : visible.length + " LIVE OFFER" + (visible.length === 1 ? "" : "S")}</span><h2>{query || category !== "All food" ? "Matching your search" : "Available near the community"}</h2></div><p>Offers are published and managed by each Food Partner. Collection is arranged directly with the business.</p></div>
