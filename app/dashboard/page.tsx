@@ -17,11 +17,12 @@ type Listing = {
   handling_notes: string | null;
 };
 type Reservation = {
-  id: string; listing_id: string; quantity: number; reservation_code: string; status: string;
+  id: string; listing_id: string; quantity: number; status: string;
   reserved_at: string; expires_at: string; collected_at: string | null;
   food_listings: { title: string; business_id?: string } | { title: string; business_id?: string }[] | null;
 };
 type ConsumerReservation = Reservation & {
+  reservation_code: string;
   food_listings: {
     id: string; title: string; offer_price: number; unit: string;
     businesses: { name: string; address: string } | { name: string; address: string }[] | null;
@@ -102,7 +103,7 @@ export default function DashboardPage() {
       setListings(ownListings);
       const ids = ownListings.map((item) => item.id);
       if (ids.length) {
-        const { data: orderRows, error: orderError } = await supabase.from("reservations").select("id,listing_id,quantity,reservation_code,status,reserved_at,expires_at,collected_at,food_listings(title,business_id)").in("listing_id", ids).order("reserved_at", { ascending: false });
+        const { data: orderRows, error: orderError } = await supabase.from("reservations").select("id,listing_id,quantity,status,reserved_at,expires_at,collected_at,food_listings(title,business_id)").in("listing_id", ids).order("reserved_at", { ascending: false });
         if (orderError) { setError(orderError.message); setLoading(false); return; }
         setReservations((orderRows ?? []) as unknown as Reservation[]);
       } else setReservations([]);
