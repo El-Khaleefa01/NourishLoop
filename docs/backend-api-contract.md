@@ -43,3 +43,7 @@ Filter active listings by category and pickup window. Use business latitude/long
 
 ## Environment
 Use the Supabase project URL and publishable/anon key in the frontend environment. Service-role credentials must remain server-side and must never be committed. Apply migrations with the Supabase CLI after linking the intended project.
+
+## Backend security follow-up before production
+
+The current `reservations` SELECT policy allows both a Consumer and the owning Food Partner to read reservation rows. Because `reservation_code` is stored on that same row, the owning Food Partner can retrieve the code through the Supabase Data API even though the frontend workspace does not request or display it. Do not rely on the UI omission as access control. Before production, isolate code retrieval to the Consumer (for example, a narrowly scoped authenticated RPC or private code table) while keeping `confirm_collection(p_reservation_id, p_code)` as the Food Partner verification path. This frontend integration intentionally does not change Khalifa's schema or policies.
